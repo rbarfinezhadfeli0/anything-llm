@@ -1,0 +1,111 @@
+# Documentation: frontend/src/pages/Admin/Agents/Imported/SkillList/index.jsx
+
+## File Metadata
+
+- **Path**: `frontend/src/pages/Admin/Agents/Imported/SkillList/index.jsx`
+- **Size**: 1924 characters, 61 lines
+- **Extension**: `.jsx`
+- **Type**: Text file
+
+## Original Source
+
+```jsx
+import { CaretRight } from "@phosphor-icons/react";
+import { sentenceCase } from "text-case";
+
+export default function ImportedSkillList({
+  skills = [],
+  selectedSkill = null,
+  handleClick = null,
+}) {
+  if (skills.length === 0)
+    return (
+      <div className="text-theme-text-secondary text-center text-xs flex flex-col gap-y-2">
+        <p>No imported skills found</p>
+        <p>
+          Learn about agent skills in the{" "}
+          <a
+            href="https://docs.anythingllm.com/agent/custom/developer-guide"
+            target="_blank"
+            className="text-theme-text-secondary underline hover:text-cta-button"
+          >
+            AnythingLLM Agent Docs
+          </a>
+          .
+        </p>
+      </div>
+    );
+
+  return (
+    <div
+      className={`bg-theme-bg-secondary text-white rounded-xl w-full md:min-w-[360px]`}
+    >
+      {skills.map((config, index) => (
+        <div
+          key={config.hubId}
+          className={`py-3 px-4 flex items-center justify-between ${
+            index === 0 ? "rounded-t-xl" : ""
+          } ${
+            index === Object.keys(skills).length - 1
+              ? "rounded-b-xl"
+              : "border-b border-white/10"
+          } cursor-pointer transition-all duration-300 hover:bg-theme-bg-primary ${
+            selectedSkill === config.hubId ? "bg-theme-bg-primary" : ""
+          }`}
+          onClick={() => handleClick?.({ ...config, imported: true })}
+        >
+          <div className="text-sm font-light">{sentenceCase(config.name)}</div>
+          <div className="flex items-center gap-x-2">
+            <div className="text-sm text-theme-text-secondary font-medium">
+              {config.active ? "On" : "Off"}
+            </div>
+            <CaretRight
+              size={14}
+              weight="bold"
+              className="text-theme-text-secondary"
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+```
+
+## High-Level Overview
+
+**Purpose**: JavaScript/TypeScript module with default export
+**Dependencies**: 2 import statements
+**Exports**: 1 export statements
+
+## Detailed Walkthrough
+
+### Function: `ImportedSkillList`
+Defined at character position 110
+
+
+## Examples and Usage
+
+**Exported members**: ImportedSkillList
+
+Example usage:
+```javascript
+import { ImportedSkillList } from './index';
+// Use ImportedSkillList here
+```
+
+
+## Performance and Security Notes
+
+No specific security or performance concerns detected.
+
+## Related Files
+
+- `@phosphor-icons/react`
+- `text-case`
+
+## Tests and Validation
+
+- Test file: `frontend/src/pages/Admin/Agents/Imported/SkillList/index.jsx`
+- Test file: `frontend/src/pages/Admin/Agents/Imported/SkillList/index.jsx`

@@ -1,0 +1,60 @@
+{
+  "repo_source": "/home/user/anything-llm",
+  "repo_fingerprint": "62b4d8133f34d2495bc72d77692e368cbd525e7a",
+  "files_scanned": 1050,
+  "docs_created": 2735,
+  "words_estimated": 100380,
+  "bytes_written": 2588771,
+  "errors": [
+    {
+      "file": "CONTRIBUTING.md",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": ".hadolint.yaml",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "SECURITY.md",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "README.md",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "BARE_METAL.md",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "repo_book_gen.py",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "package.json",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "pull_request_template.md",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "server/.env.example",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    },
+    {
+      "file": "server/yarn.lock",
+      "stage": "process",
+      "error": "argument of type 'int' is not iterable"
+    }
+  ]
+}

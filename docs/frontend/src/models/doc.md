@@ -1,0 +1,15 @@
+# Documentation: frontend/src/models
+
+## Overview
+
+This directory contains source files for: **models**
+
+## Purpose and Context
+
+The `models` directory is part of the repository structure.
+
+## Key Concepts
+
+- Contains implementation files
+
+- Organized for modular architecture

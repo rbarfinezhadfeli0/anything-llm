@@ -1,0 +1,5 @@
+# Keywords: frontend/src/locales/vn
+
+## Aggregated Keywords from Files
+
+No keywords found in this directory.

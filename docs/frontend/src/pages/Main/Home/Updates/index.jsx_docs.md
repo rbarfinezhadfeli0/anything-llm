@@ -1,0 +1,308 @@
+# Documentation: frontend/src/pages/Main/Home/Updates/index.jsx
+
+## File Metadata
+
+- **Path**: `frontend/src/pages/Main/Home/Updates/index.jsx`
+- **Size**: 6275 characters, 210 lines
+- **Extension**: `.jsx`
+- **Type**: Text file
+
+## Original Source
+
+```jsx
+import { useEffect, useState } from "react";
+import { safeJsonParse } from "@/utils/request";
+import { Link } from "react-router-dom";
+import PlaceholderOne from "@/media/announcements/placeholder-1.png";
+import PlaceholderTwo from "@/media/announcements/placeholder-2.png";
+import PlaceholderThree from "@/media/announcements/placeholder-3.png";
+import { useTranslation } from "react-i18next";
+
+/**
+ * @typedef {Object} NewsItem
+ * @property {string} title
+ * @property {string|null} thumbnail_url
+ * @property {string} short_description
+ * @property {string|null} goto
+ * @property {string|null} source
+ * @property {string|null} date
+ */
+
+const NEWS_CACHE_CONFIG = {
+  articles: "https://cdn.anythingllm.com/support/announcements/list.txt",
+  announcementsDir: "https://cdn.anythingllm.com/support/announcements",
+  cacheKey: "anythingllm_announcements",
+  ttl: 7 * 24 * 60 * 60 * 1000, // 1 week
+};
+
+const PLACEHOLDERS = [PlaceholderOne, PlaceholderTwo, PlaceholderThree];
+
+function randomPlaceholder() {
+  return PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)];
+}
+
+export default function Updates() {
+  const { t } = useTranslation();
+  const { isLoading, news } = useNewsItems();
+  if (isLoading || !news?.length) return null;
+
+  return (
+    <div>
+      <h1 className="text-theme-home-text uppercase text-sm font-semibold mb-4">
+        {t("main-page.announcements.title")}
+      </h1>
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {news.map((item, index) => (
+          <AnnouncementCard
+            key={index}
+            thumbnail_url={item.thumbnail_url}
+            title={item.title}
+            subtitle={item.short_description}
+            source={item.source}
+            date={item.date}
+            goto={item.goto}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function isExternal(goto) {
+  if (!goto) return false;
+  const url = new URL(goto);
+  return url.hostname !== window.location.hostname;
+}
+
+function AnnouncementCard({
+  thumbnail_url = null,
+  title = "",
+  subtitle = "",
+  author = "AnythingLLM",
+  date = null,
+  goto = "#",
+}) {
+  const placeHolderImage = randomPlaceholder();
+  const isExternalLink = isExternal(goto);
+
+  return (
+    <Link
+      to={goto}
+      target={isExternalLink ? "_blank" : "_self"}
+      rel="noopener noreferrer"
+      className="block"
+    >
+      <div className="bg-theme-home-update-card-bg rounded-xl p-4 flex gap-x-4 hover:bg-theme-home-update-card-hover transition-colors">
+        <img
+          src={thumbnail_url ?? placeHolderImage}
+          alt={title}
+          loading="lazy"
+          onError={(e) => (e.target.src = placeHolderImage)}
+          className="w-[80px] h-[80px] rounded-lg flex-shrink-0 object-cover"
+        />
+        <div className="flex flex-col gap-y-1">
+          <h3 className="text-theme-home-text font-medium text-sm">{title}</h3>
+          <p className="text-theme-home-text-secondary text-xs line-clamp-2">
+            {subtitle}
+          </p>
+          <div className="flex items-center gap-x-4 text-xs text-theme-home-text-secondary">
+            <span className="text-theme-home-update-source">{author}</span>
+            <span>{date ?? "Recently"}</span>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * Get cached news from localStorage if it exists and is valid by ttl timestamp
+ * @returns {null|NewsItem[]} - Array of news items
+ */
+function getCachedNews() {
+  try {
+    const cachedNews = localStorage.getItem(NEWS_CACHE_CONFIG.cacheKey);
+    if (!cachedNews) return null;
+
+    /** @type {{news: NewsItem[]|null, timestamp: number|null}|null} */
+    const parsedNews = safeJsonParse(cachedNews, null);
+    if (!parsedNews || !parsedNews?.news?.length || !parsedNews.timestamp)
+      return null;
+
+    const now = new Date();
+    const cacheExpiration = new Date(
+      parsedNews.timestamp + NEWS_CACHE_CONFIG.ttl
+    );
+    if (now < cacheExpiration) return parsedNews.news;
+    return null;
+  } catch (error) {
+    console.error("Error fetching cached news:", error);
+    return null;
+  }
+}
+
+/**
+ * Fetch news from remote source and cache it in localStorage
+ * @returns {Promise<NewsItem[]|null>} - Array of news items
+ */
+async function fetchRemoteNews() {
+  try {
+    const latestArticleDateRef = await fetch(NEWS_CACHE_CONFIG.articles)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(
+            `${res.status} - Failed to fetch remote news from ${NEWS_CACHE_CONFIG.articles}`
+          );
+        return res.text();
+      })
+      .then((text) => text?.split("\n")?.shift()?.trim())
+      .catch((err) => {
+        console.error(err.message);
+        return null;
+      });
+    if (!latestArticleDateRef) return null;
+
+    const dataURL = `${NEWS_CACHE_CONFIG.announcementsDir}/${latestArticleDateRef}${latestArticleDateRef.endsWith(".json") ? "" : ".json"}`;
+    /** @type {NewsItem[]|null} */
+    const announcementData = await fetch(dataURL)
+      .then((res) => {
+        if (!res.ok)
+          throw new Error(
+            `${res.status} - Failed to fetch remote news from ${dataURL}`
+          );
+        return res.json();
+      })
+      .catch((err) => {
+        console.error(err.message);
+        return [];
+      });
+
+    if (!announcementData?.length) return null;
+    localStorage.setItem(
+      NEWS_CACHE_CONFIG.cacheKey,
+      JSON.stringify({
+        news: announcementData,
+        timestamp: Date.now(),
+      })
+    );
+
+    return announcementData;
+  } catch (error) {
+    console.error("Error fetching remote news:", error);
+    return null;
+  }
+}
+
+/**
+ * @returns {{news: NewsItem[], isLoading: boolean}}
+ */
+function useNewsItems() {
+  const [news, setNews] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchAnnouncements() {
+      try {
+        const cachedNews = getCachedNews();
+        if (cachedNews) return setNews(cachedNews);
+
+        const remoteNews = await fetchRemoteNews();
+        if (remoteNews) return setNews(remoteNews);
+      } catch (error) {
+        console.error("Error fetching cached news:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchAnnouncements();
+  }, []);
+
+  return { news, isLoading };
+}
+
+```
+
+## High-Level Overview
+
+**Purpose**: React component or JavaScript module
+**Dependencies**: 7 import statements
+**Exports**: 1 export statements
+
+## Detailed Walkthrough
+
+### Function: `randomPlaceholder`
+Defined at character position 978
+
+### Function: `Updates`
+Defined at character position 1099
+
+### Function: `isExternal`
+Defined at character position 1852
+
+### Function: `AnnouncementCard`
+Defined at character position 1991
+
+### Function: `getCachedNews`
+Defined at character position 3437
+```
+/**
+ * Get cached news from localStorage if it exists and is valid by ttl timestamp
+ * @returns {null|NewsItem[]} - Array of news items
+ */
+```
+
+### Function: `fetchRemoteNews`
+Defined at character position 4231
+```
+/**
+ * Fetch news from remote source and cache it in localStorage
+ * @returns {Promise<NewsItem[]|null>} - Array of news items
+ */
+```
+
+### Function: `useNewsItems`
+Defined at character position 5666
+```
+/**
+ * @returns {{news: NewsItem[], isLoading: boolean}}
+ */
+```
+
+### Function: `fetchAnnouncements`
+Defined at character position 5809
+```
+/**
+ * @returns {{news: NewsItem[], isLoading: boolean}}
+ */
+```
+
+
+## Examples and Usage
+
+**Exported members**: Updates
+
+Example usage:
+```javascript
+import { Updates } from './index';
+// Use Updates here
+```
+
+
+## Performance and Security Notes
+
+No specific security or performance concerns detected.
+
+## Related Files
+
+- `react`
+- `@/utils/request`
+- `react-router-dom`
+- `@/media/announcements/placeholder-1.png`
+- `@/media/announcements/placeholder-2.png`
+- `@/media/announcements/placeholder-3.png`
+- `react-i18next`
+
+## Tests and Validation
+
+- Test file: `frontend/src/pages/Main/Home/Updates/index.jsx`
+- Test file: `frontend/src/pages/Main/Home/Updates/index.jsx`
